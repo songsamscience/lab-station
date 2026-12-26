@@ -1,0 +1,122 @@
+/* 송쌤과학 랩스테이션 — 껍데기 전용 (sh-). 틀·홈·레일은 songsam-ui.css(V2.1.0)의 것을 그대로 쓴다.
+   색·간격·둥글기는 --ss-* 토큰만 쓴다. 크기는 12·13·15·18·24·32 + 환영뿐이다. */
+
+html,body{height:100%;margin:0}
+body{overflow:hidden}
+
+/* 건너뛰기 */
+.sh-skip{position:fixed;z-index:1000;left:var(--ss-3);top:var(--ss-3);padding:var(--ss-2) var(--ss-4);border-radius:var(--ss-r-2);background:var(--ss-t1);color:var(--ss-s0);font-size:var(--ss-fs-ui);font-weight:var(--ss-w-strong);transform:translateY(-200%)}
+.sh-skip:focus{transform:none}
+
+/* 레일: 홈과 도구 사이 한 줄 */
+.ss-dock__item{text-decoration:none}
+.ss-dock__item[data-id="suite"]{margin-bottom:var(--ss-1)}
+.ss-dock__item[data-id="suite"]::after{content:none}
+.ss-dock__item[data-alive]:not([aria-current="page"]) .ss-mark{box-shadow:inset 0 -2px 0 var(--ss-accent)}
+
+/* 도구 틀 — 숨길 때도 크기를 지킨다(도구가 0 크기로 다시 그리지 않게) */
+.ss-suite__view{overflow:hidden}
+.ss-suite__view>.ss-home{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
+.ss-suite__view>iframe{background:var(--ss-s0);color-scheme:normal}
+.ss-suite__view>iframe[data-off]{visibility:hidden;pointer-events:none;z-index:-1}
+.ss-suite__view>.ss-home[hidden]{display:none!important}
+
+/* 여는 중 · 아직 없는 도구 */
+.sh-cover{position:absolute;inset:0;z-index:2;display:grid;justify-items:center;align-content:center;gap:var(--ss-3);padding:var(--ss-8) var(--ss-5);background:var(--ss-s0);text-align:center}
+.sh-cover .ss-t-body{max-width:440px}
+.sh-cover[data-state="loading"] .ss-mark{animation:sh-breathe 1.4s var(--ss-ease-out) infinite alternate}
+.sh-cover[data-state="loading"] #coverActs{display:none}
+@keyframes sh-breathe{from{opacity:.45}to{opacity:1}}
+
+/* 홈: 파일을 놓은 뒤 도구 고르기 */
+.ss-drop{cursor:pointer}
+.ss-drop .ss-btn{cursor:pointer}
+.sh-choose{display:grid;gap:var(--ss-3);padding:var(--ss-5);border:1px solid var(--ss-l1);border-radius:var(--ss-r-3);background:var(--ss-s1)}
+.sh-choose__list{display:grid;border-top:1px solid var(--ss-l1)}
+.sh-choose__row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--ss-3);min-height:56px;padding:0 var(--ss-2);border:0;border-bottom:1px solid var(--ss-l1);background:transparent;text-align:left;cursor:pointer;font-size:var(--ss-fs-body);font-weight:var(--ss-w-strong);color:var(--ss-t1);transition:background var(--ss-dur-fast)}
+.sh-choose__row:last-child{border-bottom:0}
+.sh-choose__row:hover{background:var(--ss-s2)}
+.sh-choose__row .ss-ico{color:var(--ss-t2)}
+#chooseFiles{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 최근 작업 */
+.ss-recent__row{width:100%;color:inherit}
+.sh-empty{padding:var(--ss-2);font-size:var(--ss-fs-ui);color:var(--ss-t2)}
+
+/* 보관함: 받는 도구를 기다리는 파일 */
+.sh-waiting{display:grid;gap:2px}
+.sh-wait{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--ss-3);min-height:48px;padding:var(--ss-1) var(--ss-2);border-radius:var(--ss-r-2);background:var(--ss-s1);border:1px solid var(--ss-l1)}
+.sh-wait__name{display:block;font-size:var(--ss-fs-ui);font-weight:var(--ss-w-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-wait__what{display:block;font-size:var(--ss-fs-cap);color:var(--ss-t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-wait__acts{display:flex;gap:var(--ss-1);flex:none}
+.sh-wait .ss-btn{min-height:32px;padding:0 var(--ss-3)}
+
+/* 창은 가운데에(공용 css 의 margin:0 초기화가 dialog 의 가운데 놓기를 지운다) */
+dialog.ss-dialog{margin:auto}
+
+/* 랩 보관함 — docs/설계_랩보관함.md */
+.sh-labs{display:grid;align-content:start}          /* 왼쪽 「최근 작업」이 길어져도 줄 사이가 벌어지지 않게 */
+
+.sh-labs .ss-index{margin:0;padding:0;list-style:none;align-content:start}
+.sh-lab{grid-template-columns:46px 32px minmax(0,1fr) auto;cursor:default}
+.sh-lab[data-open]{cursor:pointer}
+.sh-lab:not([data-open]):hover{background:transparent;padding-left:var(--ss-2)}
+.sh-lab__text{min-width:0}
+.sh-lab__sub{display:flex;align-items:center;gap:var(--ss-2);min-width:0}
+.sh-lab__desc{font-size:var(--ss-fs-ui);font-weight:var(--ss-w-body);line-height:1.4;color:var(--ss-t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.sh-lab__badge{height:auto;padding:0;background:none;font-weight:var(--ss-w-strong)}
+.sh-lab__badge[hidden],.sh-lab__bar[hidden]{display:none}
+.sh-lab__bar{display:block;height:4px;margin-top:4px}
+.sh-lab__bar[data-flow]>i{width:35%;animation:sh-flow 1.4s linear infinite}
+@keyframes sh-flow{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.sh-lab__acts{display:flex;align-items:center;gap:var(--ss-1)}
+.sh-lab__acts .ss-btn{min-height:32px;min-width:64px;padding:0 var(--ss-3)}
+.sh-lab__acts .ss-btn.sh-lab__more{min-width:32px;width:32px;padding:0}
+
+.sh-notes{display:grid;gap:var(--ss-2);margin:0;padding-left:var(--ss-5);font-size:var(--ss-fs-ui);line-height:1.6;color:var(--ss-t1)}
+.sh-menu{position:fixed;z-index:900;display:grid;min-width:176px;padding:var(--ss-1);border:1px solid var(--ss-l1);border-radius:var(--ss-r-2);background:var(--ss-s1);box-shadow:var(--ss-shadow-2,var(--ss-shadow-1))}
+.sh-menu__item{min-height:36px;padding:0 var(--ss-3);border:0;border-radius:var(--ss-r-1);background:transparent;text-align:left;font-size:var(--ss-fs-ui);font-weight:var(--ss-w-label);color:var(--ss-t1);cursor:pointer}
+.sh-menu__item:hover,.sh-menu__item:focus-visible{background:var(--ss-s2)}
+.sh-menu__item--danger{color:var(--ss-danger)}
+.sh-menu__item[aria-disabled="true"]{color:var(--ss-t3,var(--ss-t2));opacity:.55;cursor:default}
+.sh-menu__line{height:1px;margin:var(--ss-1) 0;background:var(--ss-l1)}
+
+/* 새 창으로 연 랩: 레일 없이 그 랩만 */
+.sh-solo .ss-dock,.sh-solo .ss-suite__top,.sh-solo .ss-strip{display:none}
+.sh-solo .ss-suite{grid-template-columns:minmax(0,1fr)}
+
+/* 도움말 */
+.sh-help{width:min(680px,calc(100vw - 32px));max-height:min(720px,calc(100dvh - 48px))}
+.sh-help[open]{display:flex;flex-direction:column}
+.sh-help .ss-dialog__body{flex:1;min-height:0}
+.sh-steps{display:grid;gap:var(--ss-1);counter-reset:s;font-size:var(--ss-fs-ui);color:var(--ss-t1)}
+.sh-steps li{counter-increment:s;display:grid;grid-template-columns:20px minmax(0,1fr);gap:var(--ss-1)}
+.sh-steps li::before{content:counter(s);font-weight:var(--ss-w-title);color:var(--ss-t2);font-variant-numeric:tabular-nums}
+.sh-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ss-1) var(--ss-5);margin:0;font-size:var(--ss-fs-ui);color:var(--ss-t1)}
+.sh-keys div{display:flex;align-items:center;justify-content:space-between;gap:var(--ss-3);min-height:32px;border-bottom:1px solid var(--ss-l1)}
+.sh-keys dt{font-weight:var(--ss-w-label)} .sh-keys dd{margin:0;display:flex;gap:var(--ss-1);flex:none}
+
+/* 끌어 놓는 중: 화면 어디에 놓아도 받는다 */
+.sh-dragging .ss-drop{border-color:var(--ss-accent);background:var(--ss-accent-soft)}
+
+@media (max-width:1180px){
+  .sh-keys{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .ss-suite__top .ss-bar__ctx{display:none}
+  .ss-suite__top .ss-bar__name{overflow:hidden;text-overflow:ellipsis}
+  .ss-suite__top .ss-bar__tool{flex:1}
+
+  .sh-choose{padding:var(--ss-4)}
+  .sh-choose .ss-row{flex-wrap:wrap}
+  .sh-wait{grid-template-columns:auto minmax(0,1fr)}
+  .sh-wait__acts{grid-column:1/-1;justify-content:flex-end}
+  .sh-lab{grid-template-columns:36px 32px minmax(0,1fr) auto;padding-top:var(--ss-2);padding-bottom:var(--ss-2)}
+  .sh-lab[data-state="update"],.sh-lab[data-alert]{grid-template-columns:36px 32px minmax(0,1fr)}
+  .sh-lab[data-state="update"] .sh-lab__acts,.sh-lab[data-alert] .sh-lab__acts{grid-column:1/-1;justify-content:flex-end}
+  .sh-labs__head{flex-wrap:wrap}
+  .sh-index--host .sh-hq{padding-left:var(--ss-2)}
+}
+@media (pointer:coarse){.sh-lab__acts .ss-btn,.sh-index--host .sh-hq .ss-btn{min-height:44px} .sh-lab__acts .ss-btn.sh-lab__more{min-width:44px;width:44px} .sh-menu__item{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.sh-lab__bar[data-flow]>i{animation:none;width:100%;opacity:.4}.sh-cover[data-state="loading"] .ss-mark{animation:none}}

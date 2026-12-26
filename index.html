@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-ss-tool="suite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="송쌤과학 랩스테이션 — 사진·PDF·소리·녹음·영상·GIF·목소리·프롬프트 도구 여덟 가지를 한 곳에서 쓰는 무료 수업 자료 만들기 도구. 파일은 내 기기 안에서만 다뤄요.">
+<title>송쌤과학 | 랩스테이션</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="songsam-ui.css">
+<link rel="stylesheet" href="shell.css">
+<script src="songsam-ui.js"></script>
+<script src="suite.config.js"></script>
+</head>
+<body class="ss-root">
+<a class="sh-skip" href="#view">본문으로 건너뛰기</a>
+
+<div class="ss-suite" id="suite">
+  <!-- 좁은 화면: 위 한 줄 -->
+  <header class="ss-bar ss-suite__top">
+    <button class="ss-btn ss-btn--quiet ss-btn--icon" type="button" data-ss-toggle="dock" data-ss-icon="menu" aria-label="도구 목록 열기" title="도구 목록 열기"></button>
+    <span class="ss-bar__tool"><span class="ss-mark ss-mark--sm" id="topMark"></span><span class="ss-bar__name" id="topName"></span></span>
+    <span class="ss-bar__ctx" id="topCtx"></span>
+    <span class="ss-bar__acts">
+      <button class="ss-btn ss-btn--quiet ss-btn--icon" type="button" data-sh-help data-ss-icon="help" aria-label="도움말 (F1)" title="도움말 (F1)"></button>
+      <button class="ss-btn ss-btn--quiet ss-btn--icon" type="button" data-ss-theme-toggle></button>
+    </span>
+  </header>
+
+  <!-- 도구 레일 -->
+  <aside class="ss-dock" id="dock">
+    <div class="ss-dock__brand">
+      <span class="ss-brand__chip" data-ss-icon="flask"></span>
+      <span class="ss-brand__word">송쌤과학</span>
+      <span class="ss-brand__ch" id="dockCh"></span>
+    </div>
+    <nav class="ss-dock__nav" id="dockNav" aria-label="도구"></nav>
+    <div class="ss-dock__utils">
+      <button class="ss-btn ss-btn--quiet ss-btn--icon" type="button" data-sh-help data-ss-icon="help" aria-label="도움말 (F1)" title="도움말 (F1)"></button>
+      <button class="ss-btn ss-btn--quiet ss-btn--icon" type="button" data-ss-theme-toggle></button>
+    </div>
+  </aside>
+
+  <main class="ss-suite__view" id="view" tabindex="-1">
+
+    <!-- 홈 -->
+    <section class="ss-home" id="home" aria-labelledby="homeTitle">
+      <div class="ss-home__lead">
+        <div class="ss-stack ss-stack--sm">
+          <p class="ss-t-eyebrow" id="suiteName"></p>
+          <h1 class="ss-t-hero" id="homeTitle">오늘은 무엇을<br><b>만들까요?</b></h1>
+          <p class="ss-t-body">파일을 놓으면 맞는 도구를 골라 드려요. 파일은 이 컴퓨터 안에서만 다뤄요.</p>
+        </div>
+
+        <!-- 파일 놓는 자리 ↔ 도구 고르기(같은 자리에서 바뀐다) -->
+        <div class="ss-drop" id="drop" tabindex="0" role="group" aria-label="파일 놓는 자리">
+          <p class="ss-drop__title">파일을 <b>여기에 놓기</b></p>
+          <p class="ss-t-cap">사진 · PDF · 소리 · 영상 · 글 파일 · <span class="ss-kbd" id="kbdPaste">Ctrl</span> + <span class="ss-kbd">V</span></p>
+          <button class="ss-btn ss-btn--primary ss-btn--lg" type="button" id="pickBtn" title="파일 고르기 (Ctrl+O)"><span data-ss-icon="open"></span>파일 고르기</button>
+          <input type="file" id="pickInput" multiple hidden>
+        </div>
+
+        <div class="sh-choose" id="choose" hidden role="group" aria-labelledby="chooseTitle">
+          <div class="ss-row">
+            <h2 class="ss-t-head" id="chooseTitle"></h2>
+            <button class="ss-btn ss-btn--quiet" type="button" id="chooseCancel">다른 파일 고르기</button>
+          </div>
+          <p class="ss-t-cap" id="chooseFiles"></p>
+          <div class="sh-choose__list" id="chooseList"></div>
+        </div>
+
+        <div class="ss-stack ss-stack--sm" id="recentBox">
+          <h2 class="ss-t-sub">최근 작업</h2>
+          <div class="ss-recent" id="recent"></div>
+        </div>
+
+        <div class="ss-stack ss-stack--sm" id="sendBox">
+          <h2 class="ss-t-sub">이어서 보내기</h2>
+          <div class="sh-waiting" id="waiting" hidden></div>
+          <div class="ss-cluster" id="sends"></div>
+        </div>
+      </div>
+
+      <div class="ss-stack">
+        <div class="sh-labs">
+          <h2 class="ss-sr" id="labsTitle">랩 여덟 가지</h2>
+
+          <ul class="ss-index" id="index" aria-labelledby="labsTitle"></ul>
+
+        </div>
+
+        <p class="ss-t-cap" id="edition"></p>
+      </div>
+    </section>
+
+    <!-- 도구 틀(iframe)이 이 아래에 들어온다 -->
+
+    <!-- 여는 중 · 아직 없는 도구 -->
+    <section class="sh-cover" id="cover" hidden aria-live="polite">
+      <span class="ss-mark ss-mark--lg" id="coverMark"></span>
+      <p class="ss-drop__title" id="coverTitle"></p>
+      <p class="ss-t-body" id="coverText"></p>
+      <div class="ss-cluster" id="coverActs">
+        <button class="ss-btn ss-btn--primary" type="button" id="coverRetry">다시 열어 보기</button>
+        <button class="ss-btn" type="button" id="coverHome">홈으로</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 좁은 화면: 아래 브랜드 띠 -->
+  <footer class="ss-strip" data-ss-brand></footer>
+</div>
+
+<!-- 도움말 -->
+<dialog class="ss-dialog ss-root sh-help" id="helpDlg" aria-labelledby="helpT">
+  <div class="ss-dialog__head">
+    <h2 class="ss-t-head" id="helpT">도움말</h2>
+    <button class="ss-btn ss-btn--quiet ss-btn--icon" type="button" data-sh-close data-ss-icon="close" aria-label="닫기"></button>
+  </div>
+  <div class="ss-dialog__body ss-stack">
+    <p>파일은 서버로 보내지 않아요. 바깥과 연결되는 때는 글꼴과 도구가 쓰는 프로그램 조각, AI 모델을 내려받을 때뿐이에요.</p>
+
+    <section class="ss-stack ss-stack--sm">
+      <h3 class="ss-t-sub">쓰는 법</h3>
+      <ol class="sh-steps">
+        <li>홈에 파일을 놓거나 왼쪽에서 도구를 골라요.</li>
+        <li>도구를 바꿔도 하던 작업은 남아 있어요. 도구는 세 개까지 열어 둘 수 있어요.</li>
+        <li>도구의 「보내기」를 누르면 만든 것을 다른 도구로 바로 넘겨요.</li>
+      </ol>
+    </section>
+
+    <section class="ss-stack ss-stack--sm">
+      <h3 class="ss-t-sub">단축키</h3>
+      <dl class="sh-keys" id="helpKeys"></dl>
+    </section>
+
+  </div>
+  <div class="ss-dialog__foot"><button class="ss-btn ss-btn--primary" type="button" data-sh-close>확인</button></div>
+</dialog>
+
+<!-- 닫기 전에 묻기 -->
+<dialog class="ss-dialog ss-root" id="askDlg" aria-labelledby="askT">
+  <div class="ss-dialog__head"><h2 class="ss-t-head" id="askT"></h2></div>
+  <div class="ss-dialog__body"><p id="askText"></p></div>
+  <div class="ss-dialog__foot">
+    <button class="ss-btn" type="button" id="askNo">그대로 두기</button>
+    <button class="ss-btn ss-btn--primary" type="button" id="askYes">닫고 열기</button>
+  </div>
+</dialog>
+
+<script src="labs.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>
