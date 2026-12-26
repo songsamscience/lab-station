@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="송쌤과학 랩스테이션 — 사진·PDF·소리·녹음·영상·GIF·목소리·프롬프트 도구 여덟 가지를 한 곳에서 쓰는 무료 수업 자료 만들기 도구. 파일은 내 기기 안에서만 다뤄요.">
-<title>송쌤과학 | 랩스테이션</title>
+<meta name="description" content="송쌤과학 티처스테이션 — 교실·서논술·생기부·배점을 돕는 학교 도우미와 사진·PDF·소리·영상 자료 만들기 도구를 한 곳에서. 파일은 내 기기 안에서만 다뤄요.">
+<title>송쌤과학 | 티처스테이션</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="songsam-ui.css">
 <link rel="stylesheet" href="shell.css">
 <script src="songsam-ui.js"></script>
+<script src="songsam-news.js"></script>
 <script src="suite.config.js"></script>
 </head>
 <body class="ss-root">
@@ -43,19 +44,21 @@
 
   <main class="ss-suite__view" id="view" tabindex="-1">
 
-    <!-- 홈 -->
-    <section class="ss-home" id="home" aria-labelledby="homeTitle">
-      <div class="ss-home__lead">
-        <div class="ss-stack ss-stack--sm">
-          <p class="ss-t-eyebrow" id="suiteName"></p>
-          <h1 class="ss-t-hero" id="homeTitle">오늘은 무엇을<br><b>만들까요?</b></h1>
-          <p class="ss-t-body">파일을 놓으면 맞는 도구를 골라 드려요. 파일은 이 컴퓨터 안에서만 다뤄요.</p>
-        </div>
+    <!-- 홈: 위 한 줄(인사 · 파일 놓는 자리) → 두 칸(학교 도우미 | 자료 만들기) → 맨 아래 프로그램 줄 -->
+    <section class="ss-home sh-home" id="home" aria-labelledby="homeTitle">
+      <div class="sh-hello">
+        <p class="ss-t-eyebrow" id="suiteName"></p>
+        <h1 class="ss-t-hero" id="homeTitle">오늘은 무엇을 <b>할까요?</b></h1>
 
+      </div>
+
+      <div class="sh-top">
         <!-- 파일 놓는 자리 ↔ 도구 고르기(같은 자리에서 바뀐다) -->
         <div class="ss-drop" id="drop" tabindex="0" role="group" aria-label="파일 놓는 자리">
-          <p class="ss-drop__title">파일을 <b>여기에 놓기</b></p>
-          <p class="ss-t-cap">사진 · PDF · 소리 · 영상 · 글 파일 · <span class="ss-kbd" id="kbdPaste">Ctrl</span> + <span class="ss-kbd">V</span></p>
+          <span class="sh-drop__text">
+            <span class="ss-drop__title">파일을 <b>여기에 놓기</b></span>
+            <span class="ss-t-cap">사진 · PDF · 소리 · 영상 · 글 파일 · <span class="ss-kbd" id="kbdPaste">Ctrl</span> + <span class="ss-kbd">V</span></span>
+          </span>
           <button class="ss-btn ss-btn--primary ss-btn--lg" type="button" id="pickBtn" title="파일 고르기 (Ctrl+O)"><span data-ss-icon="open"></span>파일 고르기</button>
           <input type="file" id="pickInput" multiple hidden>
         </div>
@@ -68,28 +71,34 @@
           <p class="ss-t-cap" id="chooseFiles"></p>
           <div class="sh-choose__list" id="chooseList"></div>
         </div>
+      </div>
+
+      <!-- 두 묶음: 이름과 차례는 suite.config.js 의 groups, 줄은 labs.js 가 만든다 -->
+      <div class="sh-left">
+      <section class="sh-part" data-part="school" aria-labelledby="part-school">
+        <div class="sh-part__head"><h2 class="ss-t-head" id="part-school"></h2><p class="ss-t-cap"></p></div>
+        <ul class="ss-index" aria-labelledby="part-school"></ul>
+      </section>
 
         <div class="ss-stack ss-stack--sm" id="recentBox">
           <h2 class="ss-t-sub">최근 작업</h2>
           <div class="ss-recent" id="recent"></div>
         </div>
-
-        <div class="ss-stack ss-stack--sm" id="sendBox">
+        <div class="sh-send" id="sendBox">
           <h2 class="ss-t-sub">이어서 보내기</h2>
           <div class="sh-waiting" id="waiting" hidden></div>
           <div class="ss-cluster" id="sends"></div>
         </div>
       </div>
+      <section class="sh-part sh-part--make" data-part="make" aria-labelledby="part-make">
+        <div class="sh-part__head"><h2 class="ss-t-head" id="part-make"></h2><p class="ss-t-cap"></p></div>
+        <ul class="ss-index" aria-labelledby="part-make"></ul>
 
-      <div class="ss-stack">
-        <div class="sh-labs">
-          <h2 class="ss-sr" id="labsTitle">랩 여덟 가지</h2>
+      </section>
 
-          <ul class="ss-index" id="index" aria-labelledby="labsTitle"></ul>
+      <div class="sh-foot">
 
-        </div>
-
-        <p class="ss-t-cap" id="edition"></p>
+        <div class="sh-edition"><p class="ss-t-cap" id="edition"></p><button type="button" data-ss-news></button></div>
       </div>
     </section>
 

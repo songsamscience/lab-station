@@ -1,15 +1,18 @@
-/* 송쌤과학 랩스테이션 — 껍데기 */
+/* 송쌤과학 티처스테이션 — 껍데기 */
 (function () {
   'use strict';
   var U = window.SongsamUI, CFG = window.SUITE, host = window.songsamHost || null;
   var d = document, root = d.documentElement, ORIGIN = location.origin;
   var $ = function (id) { return d.getElementById(id); };
-  var TOOLS = U.BRAND.tools.filter(function (t) { return t.id !== 'suite'; });
+  U.tool('suite').name = CFG.name; U.tool('suite').tagline = CFG.tagline;
+  var GROUPS = CFG.groups.map(function (g) { return { id: g.id, name: g.name, text: g.text, alt: !!g.alt, tools: g.tools.map(U.tool) }; });
+  var TOOLS = GROUPS.reduce(function (a, g) { return a.concat(g.tools); }, []);
   var IDS = TOOLS.map(function (t) { return t.id; });
+
   var CAPS = ['files.folder', 'files.large', 'media.ffmpeg', 'media.hw', 'image.gpu', 'audio.denoise', 'ocr.native', 'print',
     'capture.screen', 'capture.systemAudio', 'capture.hotkey', 'voice.hq', 'voice.hq.verify'];
   var MAC = host ? host.platform === 'mac' : /Mac|iPhone|iPad/.test(navigator.platform || '');
-  var MOD = MAC ? '⌘' : 'Ctrl';
+  var MOD = MAC ? '⌘' : 'Ctrl', ALT = MAC ? '⌥' : 'Alt';
   var LEGACY_MS = 3000, ACK_MS = 10000;
 
   var view = $('view'), home = $('home'), cover = $('cover');
@@ -21,6 +24,9 @@
   var labs = null;           // 랩 보관함(labs.js)
   var solo = new URLSearchParams(location.search).get('solo') === '1';
   var seq = 0;
+
+  /* 버전은 「달라진 점」의 맨 앞에서만 읽는다(두 곳에 적지 않는다) */
+  window.SongsamNews.init({ id: 'suite', name: U.tool('suite').name, versions: CFG.news }); CFG.version = window.SongsamNews.version;
 
   function short(id) { var t = U.tool(id); return t ? t.name.replace('송쌤과학 ', '') : ''; }
   function uid(p) { return p + Date.now().toString(36) + (++seq).toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -34,12 +40,18 @@
     $('dockCh').innerHTML = tmp.querySelector('.ss-brand__ch').innerHTML;
 
     var nav = $('dockNav');
-    U.BRAND.tools.forEach(function (t, i) {
+    function item(t, key, into) {
       var a = el('a', 'ss-dock__item'); a.href = '#/' + (t.id === 'suite' ? '' : t.id);
       a.setAttribute('data-ss-tool', t.id); a.setAttribute('data-id', t.id);
-      a.title = t.name + ' — ' + t.tagline + (t.id === 'suite' ? ' (0)' : ' (' + i + ')');
+      a.title = t.name + ' — ' + t.tagline + ' (' + key + ')';
       a.appendChild(mark(t.id)); a.appendChild(d.createTextNode(t.short));
-      nav.appendChild(a);
+      into.appendChild(a);
+    }
+    item(U.tool('suite'), '0', nav);
+    GROUPS.forEach(function (g) {
+      var box = el('div', 'sh-dock__part'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', g.name);
+      box.appendChild(el('p', 'sh-dock__label', g.name)); g.tools.forEach(function (t, i) { item(t, (g.alt ? ALT + '+' : '') + (i + 1), box); }); nav.appendChild(box);
+      var part = home.querySelector('[data-part="' + g.id + '"]'); part.querySelector('h2').textContent = g.name; part.querySelector('.sh-part__head p').textContent = g.text;
     });
 
     $('suiteName').textContent = U.tool('suite').name;
@@ -55,7 +67,7 @@
     });
 
     $('kbdPaste').textContent = MOD;
-    var keys = [['홈', ['0']], ['도구 고르기(홈에서)', ['1', '–', '8']], ['파일 고르기', [MOD, 'O']], ['붙여 넣기', [MOD, 'V']],
+    var keys = [['홈', ['0']], ['자료 만들기(홈에서)', ['1', '–', '8']], ['학교 도우미(홈에서)', [ALT, '1', '–', '4']], ['파일 고르기', [MOD, 'O']], ['붙여 넣기', [MOD, 'V']],
       ['도움말', ['F1']], ['화면 밝기 바꾸기', ['D']], ['창·서랍 닫기', ['Esc']]];
 
     var dl = $('helpKeys');
@@ -81,6 +93,7 @@
     var to = hashId();
     routing = routing.then(function () {
       if (to === 'home') { current = 'home'; render(); return; }
+
       return ensure(to).then(function (ok) {
         if (!ok) { history.replaceState(null, '', hashOf(current)); render(); return; }
         current = to; if (frames[to]) frames[to].used = Date.now(); delete badges[to]; render();
@@ -92,7 +105,7 @@
   function focusFrame(id) { try { frames[id].el.focus({ preventScroll: true }); } catch (e) {} }
 
   /* ── 3. 도구 틀 ─────────────────────────────────────────── */
-  function baseUrl(id) { return new URL('../' + CFG.dirs[id] + '/', location.href.split('#')[0]).href; }
+  function baseUrl(id) { return new URL('../' + (CFG.dirs[id] || '~' + id) + '/', location.href.split('#')[0]).href; }
   function toolUrl(id) { var u = new URL(baseUrl(id)); u.searchParams.set('embed', '1'); u.searchParams.set('theme', U.theme.get()); return u.href; }
   function available(id) {
 
@@ -111,6 +124,7 @@
   }
   function makeRoom(forId) {
     var ids = Object.keys(frames);
+
     if (ids.length < CFG.keepAlive) return Promise.resolve(true);
     ids.sort(function (a, b) { return frames[a].used - frames[b].used; });
     var safe = ids.filter(function (i) { return frames[i].ready && !frames[i].dirty; })[0];
@@ -129,11 +143,13 @@
       /* 준비 신호가 load 보다 먼저 오는 도구가 많다. 이번에 새로 온 신호면 그대로 믿는다(도구가 스스로 다시 불러온 때만 지운다) */
       fr.state = 'open'; fr.ready = !!fr.fresh; fr.fresh = false; fr.legacy = false; clearTimeout(fr.timer);
       fr.timer = setTimeout(function () { if (!fr.ready && frames[id] === fr) { fr.legacy = true; flush(id); render(); } }, LEGACY_MS);
+
       render(); if (current === id) focusFrame(id);
     });
     f.src = toolUrl(id);
     view.insertBefore(f, cover);
   }
+
   function close(id) {
     var fr = frames[id]; if (!fr) return;
     clearTimeout(fr.timer); fr.el.remove(); delete frames[id];
@@ -158,13 +174,16 @@
   function render() {
     var tool = current === 'home' ? null : U.tool(current), fr = tool && frames[current];
     home.hidden = !!tool;
+
+    if (!tool && d.activeElement && d.activeElement.tagName === 'IFRAME') d.activeElement.blur();      // 숨은 도구가 숫자 단축키를 받지 않게
     Object.keys(frames).forEach(function (id) {
       var off = id !== current, f = frames[id].el;
       if (off) { f.setAttribute('data-off', ''); f.setAttribute('aria-hidden', 'true'); f.inert = true; }
       else { f.removeAttribute('data-off'); f.removeAttribute('aria-hidden'); f.inert = false; }
     });
-    if (tool && missing[current] && !fr) showCover(current, 'missing');
-    else if (tool && (!fr || fr.state === 'loading')) showCover(current, 'loading');
+    if (!tool) cover.hidden = true;
+    else if (tool && missing[current] && !fr) showCover(current, 'missing');
+    else if (!fr || fr.state === 'loading') showCover(current, 'loading');
     else cover.hidden = true;
 
     var tid = tool ? current : 'suite';
@@ -199,8 +218,8 @@
       case 'ss:theme':
         if (p.theme === 'dark' || p.theme === 'light') U.theme.set(p.theme, { announce: false }); break;
       case 'ss:title':
-        fr.title = String(p.title || '').slice(0, 160); fr.dirty = !!p.dirty;
-        if (fr.title) recentAdd(id, fr.title);
+        fr.title = String(p.title || '').trim().slice(0, 160); fr.dirty = !!p.dirty; fr.told = true;
+        if (worth(id, fr.title, fr.dirty)) recentAdd(id, fr.title);
         render(); break;
       case 'ss:handoff': receive(id, p); break;
       case 'ss:handoff:ack': acked(id, p); break;
@@ -379,7 +398,11 @@
 
   /* ── 7. 최근 작업 ─────────────────────────────────────────── */
   var RECENT_KEY = 'suite-recent', recent = store(RECENT_KEY) || [];
+  /* 도구를 열기만 해도 오는 「새 프로젝트」 같은 이름은 작업이 아니다. 아무것도 하지 않은 것과 이름이 빈 것은 적지 않는다 */
+  function blank(name) { return !String(name || '').replace(/[\s\u200b-\u200d\ufeff]/g, '') || /^(새 (프로젝트|녹음|대본|작업|파일|문서)|제목 없음|이름 없음)$/.test(String(name).trim()); }
+  function worth(id, name, dirty) { var fr = frames[id]; if (blank(name)) return false; if (fr.first == null) fr.first = name; if (dirty) fr.first = ''; return dirty || fr.first !== name; }
   function recentAdd(tool, name, fileRef) {
+    if (blank(name)) return;
     recent = recent.filter(function (r) { return !(r.tool === tool && r.name === name); });
     recent.unshift({ tool: tool, name: name, when: Date.now() }); recent = recent.slice(0, 10);
     store(RECENT_KEY, recent);
@@ -394,7 +417,7 @@
   function renderRecent(list) {
     var box = $('recent'); box.textContent = '';
     list = list || recent;
-    list = list.filter(function (r) { return r && IDS.indexOf(r.tool) >= 0 && r.name; }).slice(0, 10);
+    list = list.filter(function (r) { return r && IDS.indexOf(r.tool) >= 0 && !blank(r.name); }).slice(0, 10);
     if (!list.length) { box.appendChild(el('p', 'sh-empty', '아직 없어요. 파일을 놓거나 도구를 골라 시작해 보세요.')); return; }
     list.forEach(function (r) {
       var b = el('button', 'ss-recent__row'); b.type = 'button'; b.setAttribute('data-ss-tool', r.tool);
@@ -452,9 +475,12 @@
     if (e.key === 'F1') { e.preventDefault(); help(); return; }
     var a = d.activeElement, typing = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'o' || e.key === 'O') && current === 'home') { e.preventDefault(); $('pickBtn').click(); return; }
-    if (typing || e.ctrlKey || e.metaKey || e.altKey || d.querySelector('dialog[open]')) return;
-    if (e.key === '0') navigate('home');
-    else if (/^[1-8]$/.test(e.key)) navigate(IDS[+e.key - 1]);
+    if (typing || e.ctrlKey || e.metaKey || d.querySelector('dialog[open]')) return;
+    var n = /^(?:Digit|Numpad)([0-9])$/.exec(e.code || ''), g = GROUPS.filter(function (x) { return x.alt === e.altKey; })[0];      // Alt(⌥)와 함께 누르면 글자가 바뀌므로 자리로 본다
+    if (!n || e.shiftKey) return;
+    if (n[1] === '0' && !e.altKey) navigate('home');
+
+    else if (g && g.tools[+n[1] - 1]) { e.preventDefault(); navigate(g.tools[+n[1] - 1].id); }
   });
   window.addEventListener('beforeunload', function (e) {
     var dirty = Object.keys(frames).some(function (id) { return frames[id].dirty; });
@@ -464,7 +490,7 @@
   /* ── 시작 ─────────────────────────────────────────────────── */
   buildStatic(); bindHome(); loadRecent();
   if (solo) root.classList.add('sh-solo');
-  labs = window.SuiteLabs({ U: U, host: host, tools: TOOLS, el: el, mark: mark, short: short, navigate: navigate, frames: frames, ask: ask, baseUrl: baseUrl, toolUrl: toolUrl,
+  labs = window.SuiteLabs({ U: U, host: host, tools: TOOLS, groups: GROUPS, el: el, mark: mark, short: short, navigate: navigate, frames: frames, ask: ask, baseUrl: baseUrl, toolUrl: toolUrl,
     current: function () { return current; },
 
 });

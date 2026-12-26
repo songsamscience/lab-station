@@ -1,12 +1,38 @@
-/* 송쌤과학 랩스테이션 — 주소와 보내기 길 */
+/* 송쌤과학 티처스테이션 — 주소와 보내기 길 */
 window.SUITE = {
-  version: '1.0.0',
+  name: '송쌤과학 티처스테이션',
+  tagline: '학교 일을 돕는 도구와 수업 자료를 만드는 도구를 한 곳에서',
+  /* 두 묶음. 홈의 두 칸과 왼쪽 레일, 메뉴가 이 차례를 따른다. alt 면 숫자 단축키를 Alt(⌥)와 함께 누른다 */
+  groups: [
+    { id: 'school', name: '학교 도우미', text: '수업 · 평가 · 기록', tools: ['class', 'essay', 'sgb', 'score'], alt: true },
+    { id: 'make', name: '자료 만들기', text: '사진 · PDF · 소리 · 영상 · 목소리', tools: ['image', 'pdf', 'audio', 'mic', 'video', 'gif', 'voice', 'prompt'] }
+  ],
+  version: '',           /* shell.js 가 아래 news 의 맨 앞에서 채운다. package.json 의 version 도 같아야 한다(build.mjs 가 본다) */
+  /* 「달라진 점」: 맨 앞이 지금 버전. 버전마다 네 줄까지, 한 줄 40자 안쪽, 해요체 */
+  news: [
+
+    { v: '1.1.1', d: '2026-12-26', t: '글씨를 읽기 편하게 띄웠어요', items: [
+      ['바뀜', '글자 사이와 줄 사이를 넓혔어요'],
+      ['바뀜', '「이어서 보내기」를 왼쪽 칸으로 옮겼어요'],
+] },
+    { v: '1.1.0', d: '2026-12-26', t: '이름이 「티처스테이션」으로 바뀌었어요', items: [
+      ['새로', '교실 · 서논술 · 생기부 · 배점 도구가 들어왔어요'],
+      ['바뀜', '「학교 도우미」와 「자료 만들기」로 나눴어요'],
+
+      ['고침', '「최근 작업」에 빈 작업이 쌓이지 않아요']] },
+    { v: '1.0.0', d: '2026-12-26', t: '자료 만들기 도구 여덟 가지를 한 곳에', items: [
+      ['새로', '파일을 놓으면 맞는 도구를 골라 줘요'],
+      ['새로', '만든 것을 다른 도구로 바로 보내요'],
+
+      ['새로', '도구 세 개까지 열어 두고 오가며 써요']] }
+  ],
   /* 껍데기가 놓이는 폴더(웹판 저장소 이름과 같다) */
   dir: 'lab-station',
   /* 도구 id → 저장소(폴더) 이름. 저장소 이름은 바꾸지 않는다. */
   dirs: {
     image: 'image-editor', pdf: 'pdf-editor', audio: 'audio-studio', mic: 'record-lab',
-    video: 'moacut', gif: 'gif-studio', voice: 'voice-studio', prompt: 'Virtual-Lab-Creation'
+    video: 'moacut', gif: 'gif-studio', voice: 'voice-studio', prompt: 'Virtual-Lab-Creation',
+    class: 'Classroom-Helper', essay: 'Development-of-descriptive-assessment', sgb: 'sgb-prompt', score: 'Score-distribution-calculation'
   },
   /* 살려 두는 도구 틀 수(메모리) */
   keepAlive: 3,
