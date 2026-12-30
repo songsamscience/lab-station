@@ -2,14 +2,19 @@
 window.SUITE = {
   name: '송쌤과학 티처스테이션',
   tagline: '학교 일을 돕는 도구와 수업 자료를 만드는 도구를 한 곳에서',
-  /* 두 묶음. 홈의 두 칸과 왼쪽 레일, 메뉴가 이 차례를 따른다. alt 면 숫자 단축키를 Alt(⌥)와 함께 누른다 */
+  /* 홈의 두 칸과 왼쪽 레일, 메뉴가 이 차례를 따른다. alt 면 숫자 단축키를 Alt(⌥)와 함께 누른다 */
   groups: [
-    { id: 'school', name: '학교 도우미', text: '수업 · 평가 · 기록', tools: ['class', 'essay', 'sgb', 'score'], alt: true },
-    { id: 'make', name: '자료 만들기', text: '사진 · PDF · 소리 · 영상 · 목소리', tools: ['image', 'pdf', 'audio', 'mic', 'video', 'gif', 'voice', 'prompt'] }
+    { id: 'school', name: '학교 도우미', text: '수업 · 평가 · 기록 · 실험실 제작', tools: ['class', 'essay', 'sgb', 'score', 'prompt'], alt: true },
+    { id: 'make', name: '자료 만들기', text: '사진 · PDF · 소리 · 영상 · 목소리', tools: ['image', 'pdf', 'audio', 'mic', 'video', 'gif', 'voice'] }
   ],
+
   version: '',           /* shell.js 가 아래 news 의 맨 앞에서 채운다. package.json 의 version 도 같아야 한다(build.mjs 가 본다) */
   /* 「달라진 점」: 맨 앞이 지금 버전. 버전마다 네 줄까지, 한 줄 40자 안쪽, 해요체 */
   news: [
+    { v: '1.1.2', d: '2026-12-31', t: '프롬프트랩이 「학교 도우미」로 옮겨 왔어요', items: [
+      ['바뀜', '프롬프트랩이 「학교 도우미」의 다섯째로 왔어요'],
+      ['바뀜', '프롬프트랩 숫자 단축키가 Alt(⌥)+5로 바뀌었어요'],
+      ['바뀜', '「이어서 보내기」를 두 칸 아래로 옮겼어요']] },
 
     { v: '1.1.1', d: '2026-12-26', t: '글씨를 읽기 편하게 띄웠어요', items: [
       ['바뀜', '글자 사이와 줄 사이를 넓혔어요'],

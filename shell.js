@@ -31,7 +31,9 @@
   function short(id) { var t = U.tool(id); return t ? t.name.replace('송쌤과학 ', '') : ''; }
   function uid(p) { return p + Date.now().toString(36) + (++seq).toString(36) + Math.random().toString(36).slice(2, 6); }
   function el(tag, cls, text) { var n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-  function mark(id, cls) { var s = el('span', 'ss-mark' + (cls ? ' ' + cls : '')); s.setAttribute('data-ss-tool', id); s.innerHTML = U.icon(id); return s; }
+  /* 랩 그림(icons/<id>.svg, 작은 자리는 <id>-s.svg). 그림이 없으면 전처럼 선 그림을 쓴다. 원본은 songsam-common/icons */
+  function art(s, id, small) { var g = new Image(); g.alt = ''; g.draggable = false; g.onload = function () { if (s.firstChild === g) s.classList.add('sh-art'); }; g.onerror = function () { if (s.firstChild === g) { s.classList.remove('sh-art'); s.innerHTML = U.icon(id); } }; s.textContent = ''; s.appendChild(g); g.src = 'icons/' + id + (small ? '-s' : '') + '.svg'; return s; }
+  function mark(id, cls) { var s = el('span', 'ss-mark' + (cls ? ' ' + cls : '')); s.setAttribute('data-ss-tool', id); return art(s, id, /--sm/.test(cls || '')); }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   /* ── 1. 레일 · 목차 · 도움말 ─────────────────────────────── */
@@ -67,7 +69,8 @@
     });
 
     $('kbdPaste').textContent = MOD;
-    var keys = [['홈', ['0']], ['자료 만들기(홈에서)', ['1', '–', '8']], ['학교 도우미(홈에서)', [ALT, '1', '–', '4']], ['파일 고르기', [MOD, 'O']], ['붙여 넣기', [MOD, 'V']],
+    var last = function (id) { return String(GROUPS.filter(function (g) { return g.id === id; })[0].tools.length); };
+    var keys = [['홈', ['0']], ['자료 만들기(홈에서)', ['1', '–', last('make')]], ['학교 도우미(홈에서)', [ALT, '1', '–', last('school')]], ['파일 고르기', [MOD, 'O']], ['붙여 넣기', [MOD, 'V']],
       ['도움말', ['F1']], ['화면 밝기 바꾸기', ['D']], ['창·서랍 닫기', ['Esc']]];
 
     var dl = $('helpKeys');
@@ -164,8 +167,9 @@
 
   function showCover(id, state) {
     cover.hidden = false; cover.setAttribute('data-state', state); cover.setAttribute('data-ss-tool', id);
-    $('coverMark').innerHTML = U.icon(id);
+    art($('coverMark'), id);
     var t = $('coverTitle'); t.textContent = '';
+
     if (state === 'loading') { t.appendChild(d.createTextNode(short(id) + '을 ')); t.appendChild(el('b', '', '여는 중')); $('coverText').textContent = ''; }
 
     else { t.appendChild(d.createTextNode(short(id) + '은 ')); t.appendChild(el('b', '', '아직 준비 중이에요')); $('coverText').textContent = '곧 열려요. 조금 뒤에 다시 열어 보거나 다른 도구를 골라 주세요.'; }
@@ -194,7 +198,7 @@
       if (frames[id]) a.setAttribute('data-alive', ''); else a.removeAttribute('data-alive');
       if (badges[id]) a.setAttribute('data-ss-badge', ''); else a.removeAttribute('data-ss-badge');
     });
-    $('topMark').innerHTML = U.icon(tid);
+    art($('topMark'), tid, true);
     $('topName').textContent = short(tid);
     $('topCtx').textContent = fr && fr.title ? fr.title + (fr.dirty ? ' · 저장 안 함' : '') : '';
     d.title = '송쌤과학 | ' + short(tid) + (fr && fr.title ? ' · ' + fr.title : '');

@@ -44,7 +44,7 @@
 
   <main class="ss-suite__view" id="view" tabindex="-1">
 
-    <!-- 홈: 위 한 줄(인사 · 파일 놓는 자리) → 두 칸(학교 도우미 | 자료 만들기) → 맨 아래 프로그램 줄 -->
+    <!-- 홈: 위 한 줄(인사 · 파일 놓는 자리) → 두 칸(학교 도우미 | 자료 만들기) → 이어서 보내기 → 맨 아래 프로그램 줄 -->
     <section class="ss-home sh-home" id="home" aria-labelledby="homeTitle">
       <div class="sh-hello">
         <p class="ss-t-eyebrow" id="suiteName"></p>
@@ -84,17 +84,18 @@
           <h2 class="ss-t-sub">최근 작업</h2>
           <div class="ss-recent" id="recent"></div>
         </div>
-        <div class="sh-send" id="sendBox">
-          <h2 class="ss-t-sub">이어서 보내기</h2>
-          <div class="sh-waiting" id="waiting" hidden></div>
-          <div class="ss-cluster" id="sends"></div>
-        </div>
       </div>
       <section class="sh-part sh-part--make" data-part="make" aria-labelledby="part-make">
         <div class="sh-part__head"><h2 class="ss-t-head" id="part-make"></h2><p class="ss-t-cap"></p></div>
         <ul class="ss-index" aria-labelledby="part-make"></ul>
 
       </section>
+
+      <div class="sh-send" id="sendBox">
+        <h2 class="ss-t-sub">이어서 보내기</h2>
+        <div class="sh-waiting" id="waiting" hidden></div>
+        <div class="ss-cluster" id="sends"></div>
+      </div>
 
       <div class="sh-foot">
 
