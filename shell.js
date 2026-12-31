@@ -426,7 +426,7 @@
     list.forEach(function (r) {
       var b = el('button', 'ss-recent__row'); b.type = 'button'; b.setAttribute('data-ss-tool', r.tool);
       b.title = short(r.tool) + (r.file ? '에서 다시 열기' : ' 열기');
-      b.appendChild(mark(r.tool, 'ss-mark--sm ss-mark--soft'));
+      b.appendChild(mark(r.tool, 'ss-mark--soft'));
       b.appendChild(el('span', 'ss-recent__name', r.name));
       b.appendChild(el('span', 'ss-t-cap ss-num', dayText(r.when)));
       b.addEventListener('click', function () { reopen(r); });
